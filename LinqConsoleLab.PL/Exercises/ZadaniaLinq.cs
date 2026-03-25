@@ -260,7 +260,26 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Zadanie15_ProwadzacyILiczbaPrzedmiotow()
     {
-        throw Niezaimplementowano(nameof(Zadanie15_ProwadzacyILiczbaPrzedmiotow));
+        // opcja A
+        // return 
+        //     from pr in DaneUczelni.Prowadzacy
+        //     join p in DaneUczelni.Przedmioty on pr.Id equals p.ProwadzacyId into prowadzacyPrzedmioty
+        //     from p in prowadzacyPrzedmioty.DefaultIfEmpty() // <-- tu realizowany LEFT JOIN
+        //     select string.Join(", ", pr.Imie, pr.Nazwisko, prowadzacyPrzedmioty.Count());
+        
+        // opcja B
+        return DaneUczelni.Prowadzacy
+            .GroupJoin(
+                DaneUczelni.Przedmioty,
+                pr => pr.Id,
+                p => p.ProwadzacyId,
+                (pr, przedmioty) => new { pr, przedmioty }
+            )
+            .SelectMany(
+                x => x.przedmioty.DefaultIfEmpty(),
+                (x, p) => new { x.pr, prowadzacyPrzedmioty = x.przedmioty, p }
+            )
+            .Select(x => string.Join(", ", x.pr.Imie, x.pr.Nazwisko, x.prowadzacyPrzedmioty.Count()));
     }
 
     /// <summary>
