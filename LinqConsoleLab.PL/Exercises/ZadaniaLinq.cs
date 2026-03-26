@@ -317,9 +317,14 @@ public sealed class ZadaniaLinq
     /// GROUP BY s.Imie, s.Nazwisko
     /// HAVING COUNT(*) > 1;
     /// </summary>
-    public IEnumerable<string> Wyzwanie01_StudenciZWiecejNizJednymAktywnymPrzedmiotem()
+    public IEnumerable<string> Wyzwanie01_StudenciZWiecejNizJednymAktywnymPrzedmiotem() 
     {
-        throw Niezaimplementowano(nameof(Wyzwanie01_StudenciZWiecejNizJednymAktywnymPrzedmiotem));
+        return DaneUczelni.Studenci.Join(DaneUczelni.Zapisy, x => x.Id, x => x.StudentId,
+                (student, zapis) => new { student, zapis })
+            .Where(x => x.zapis.CzyAktywny)
+            .GroupBy(x => x.student, x => x.zapis)
+            .Where(gr => gr.Any())
+            .Select(gr => string.Join(", ", gr.Key.Imie, gr.Key.Nazwisko, gr.Count()));
     }
 
     /// <summary>
@@ -336,7 +341,13 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Wyzwanie02_PrzedmiotyStartujaceWKwietniuBezOcenKoncowych()
     {
-        throw Niezaimplementowano(nameof(Wyzwanie02_PrzedmiotyStartujaceWKwietniuBezOcenKoncowych));
+        return DaneUczelni.Przedmioty.Join(DaneUczelni.Zapisy, x => x.Id, x => x.PrzedmiotId, (przedmiot, zapis) => new
+            {
+                przedmiot, zapis
+            }).Where(x => x.przedmiot.DataStartu is { Month: 4, Year: 2026 })
+            .GroupBy(x => x.przedmiot.Nazwa)
+            .Where(x => x.Count(x => x.zapis.OcenaKoncowa != null) == 0)
+            .Select(x => x.Key);
     }
 
     /// <summary>
