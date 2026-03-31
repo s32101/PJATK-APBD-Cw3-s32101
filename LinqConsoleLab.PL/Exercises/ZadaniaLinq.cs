@@ -365,6 +365,7 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Wyzwanie03_ProwadzacyISredniaOcenNaIchPrzedmiotach()
     {
+        //var res = DaneUczelni.Prowadzacy.GroupJoin(DaneUczelni.przedm)
         throw Niezaimplementowano(nameof(Wyzwanie03_ProwadzacyISredniaOcenNaIchPrzedmiotach));
     }
 
@@ -383,7 +384,13 @@ public sealed class ZadaniaLinq
     /// </summary>
     public IEnumerable<string> Wyzwanie04_MiastaILiczbaAktywnychZapisow()
     {
-        throw Niezaimplementowano(nameof(Wyzwanie04_MiastaILiczbaAktywnychZapisow));
+        return DaneUczelni.Studenci.Join(DaneUczelni.Zapisy, x => x.Id, x => x.StudentId, (student, zapis) => new
+            {
+                student, zapis
+            }).Where(anon => anon.zapis.CzyAktywny)
+            .GroupBy(anon => anon.student.Miasto)
+            .OrderByDescending(gr => gr.Count())
+            .Select(gr => string.Join(" = ", gr.Key, gr.Count()));
     }
 
     private static NotImplementedException Niezaimplementowano(string nazwaMetody)
